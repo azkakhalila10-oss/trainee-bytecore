@@ -322,47 +322,16 @@ cmdChips.forEach((chip) => {
   chip.addEventListener("click", () => runCommand(chip.dataset.cmd));
 });
 
-// 4. Kesan & Pesan Interactive Bot + Tombol Hapus Pesan
-const STORAGE_KEY = "bytecore_kesan_pesan_v1";
-const defaultMessages = [
-  {
-    nama: "Coremates 01",
-    role: "Trainee",
-    pesan:
-      "Seru banget bisa belajar bareng di Bytecore, suasananya santai tapi ilmunya dapet banget!",
-    waktu: "Default",
-  },
-  {
-    nama: "Admin Bytecore",
-    role: "Tim Inti",
-    pesan:
-      "Yuk tulis kesan, pesan, atau harapan kamu lewat Bytecore Bot di sebelah!",
-    waktu: "Default",
-  },
-];
+// 4. Kesan & Pesan Interactive Bot (terhubung ke Google Sheets)
+const SHEETS_API_URL =
+  "https://script.google.com/macros/s/AKfycbzEFMYs7zGbYAzuXwKklRo-FNk0UsyQSb4YOcWj9xirwdJUhV5MqxtwUJIP-Dk9cmuq7g/exec";
 
-function loadMessages() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : [...defaultMessages];
-  } catch {
-    return [...defaultMessages];
-  }
-}
-
-function saveMessages(list) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  } catch {
-    // Abaikan jika browser memblokir localStorage
-  }
-}
-
-let pesanList = loadMessages();
+let pesanList = [];
 const livePesanList = document.getElementById("live-pesan-list");
 const pesanCount = document.getElementById("pesan-count");
 const botChatLog = document.getElementById("bot-chat-log");
 const pesanForm = document.getElementById("pesan-form");
+const submitBtn = pesanForm?.querySelector('button[type="submit"]');
 
 function addBotReply(text, variant = "") {
   if (!botChatLog) return;
@@ -378,17 +347,13 @@ function addBotReply(text, variant = "") {
   botChatLog.scrollTop = botChatLog.scrollHeight;
 }
 
-function deletePesan(index, cardElement) {
-  const target = pesanList[index];
-  if (!target) return;
-
-  cardElement.classList.add("is-removing");
-  setTimeout(() => {
-    pesanList.splice(index, 1);
-    saveMessages(pesanList);
-    renderPesan();
-    addBotReply(`Pesan dari ${target.nama} berhasil dihapus.`, "danger");
-  }, 240);
+function showStatusMessage(text) {
+  if (!livePesanList) return;
+  livePesanList.innerHTML = "";
+  const box = document.createElement("div");
+  box.className = "pesan-empty";
+  box.textContent = text;
+  livePesanList.appendChild(box);
 }
 
 function renderPesan(highlightFirst = false) {
@@ -397,11 +362,9 @@ function renderPesan(highlightFirst = false) {
   pesanCount.textContent = `${pesanList.length} pesan`;
 
   if (pesanList.length === 0) {
-    const emptyBox = document.createElement("div");
-    emptyBox.className = "pesan-empty";
-    emptyBox.textContent =
-      "> Belum ada pesan nih. Jadilah yang pertama nitip pesan lewat Bytecore Bot!";
-    livePesanList.appendChild(emptyBox);
+    showStatusMessage(
+      "> Belum ada pesan nih. Jadilah yang pertama nitip pesan lewat Bytecore Bot!",
+    );
     return;
   }
 
@@ -429,16 +392,9 @@ function renderPesan(highlightFirst = false) {
 
     const time = document.createElement("span");
     time.className = "pesan-time";
-    time.textContent = item.waktu;
+    time.textContent = item.waktu || "";
 
-    const deleteBtn = document.createElement("button");
-    deleteBtn.type = "button";
-    deleteBtn.className = "btn-hapus-pesan";
-    deleteBtn.textContent = "Hapus";
-    deleteBtn.setAttribute("aria-label", `Hapus pesan dari ${item.nama}`);
-    deleteBtn.addEventListener("click", () => deletePesan(index, card));
-
-    actions.append(time, deleteBtn);
+    actions.append(time);
     meta.append(authorWrap, actions);
 
     const text = document.createElement("p");
@@ -450,8 +406,32 @@ function renderPesan(highlightFirst = false) {
   });
 }
 
+async function fetchPesan() {
+  if (!livePesanList || !pesanCount) return;
+  pesanCount.textContent = "memuat...";
+  showStatusMessage("> Memuat pesan dari server...");
+
+  try {
+    const res = await fetch(`${SHEETS_API_URL}?t=${Date.now()}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const result = await res.json();
+
+    if (result.status !== "ok" || !Array.isArray(result.data)) {
+      throw new Error(result.message || "Format data tidak sesuai.");
+    }
+
+    pesanList = result.data;
+    renderPesan();
+  } catch {
+    pesanCount.textContent = "gagal memuat";
+    showStatusMessage(
+      "> Gagal memuat pesan. Cek koneksi internet atau coba refresh halaman.",
+    );
+  }
+}
+
 if (pesanForm) {
-  pesanForm.addEventListener("submit", (e) => {
+  pesanForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     const namaInput = document.getElementById("input-nama");
@@ -464,42 +444,59 @@ if (pesanForm) {
 
     if (!nama || !pesan) return;
 
+    const originalBtnText = submitBtn ? submitBtn.textContent : "";
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Mengirim...";
+    }
+
     const typingBubble = document.createElement("div");
     typingBubble.className = "bot-bubble bot-typing";
     typingBubble.innerHTML =
-      '<span class="bot-prefix">[BOT]</span> Memproses pesanmu<span class="typing-dots">...</span>';
-    botChatLog.appendChild(typingBubble);
-    botChatLog.scrollTop = botChatLog.scrollHeight;
+      '<span class="bot-prefix">[BOT]</span> Mengirim ke server<span class="typing-dots">...</span>';
+    botChatLog?.appendChild(typingBubble);
+    if (botChatLog) botChatLog.scrollTop = botChatLog.scrollHeight;
 
-    pesanForm.reset();
+    try {
+      const res = await fetch(SHEETS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ nama, role, pesan }),
+      });
 
-    setTimeout(() => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const result = await res.json();
+
+      if (result.status !== "ok" || !result.data) {
+        throw new Error(result.message || "Gagal menyimpan pesan.");
+      }
+
       typingBubble.remove();
+      pesanForm.reset();
 
-      const now = new Date();
-      const jam = String(now.getHours()).padStart(2, "0");
-      const menit = String(now.getMinutes()).padStart(2, "0");
-
-      const newEntry = {
-        nama,
-        role,
-        pesan,
-        waktu: `${jam}:${menit} WIB`,
-      };
-
-      pesanList.unshift(newEntry);
-      saveMessages(pesanList);
+      pesanList.unshift(result.data);
       renderPesan(true);
 
       addBotReply(
-        `Makasih ${nama}! Pesanmu udah berhasil direkam dan langsung muncul di papan sebelah.`,
+        `Makasih ${nama}! Pesanmu udah tersimpan online dan langsung muncul untuk semua Coremates.`,
         "success",
       );
-    }, 550);
+    } catch {
+      typingBubble.remove();
+      addBotReply(
+        "Waduh, gagal mengirim pesan ke server. Coba cek koneksi lalu kirim ulang ya.",
+        "danger",
+      );
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
+    }
   });
 }
 
-renderPesan();
+fetchPesan();
 
 // 5. Spotlight glow + Efek 3D Tilt pada kartu
 document.querySelectorAll(".card").forEach((card) => {
