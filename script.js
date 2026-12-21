@@ -644,51 +644,50 @@ if (menuToggle && navLinks) {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeMenu();
   });
-  // 9. Lightbox Zoom Foto Profil (Founder & Co-Founder)
-  const lightbox = document.getElementById("photo-lightbox");
-  const lightboxImg = document.getElementById("lightbox-img");
-  const lightboxName = document.getElementById("lightbox-name");
-  const lightboxRole = document.getElementById("lightbox-role");
-  const lightboxClose = document.getElementById("lightbox-close");
+}
 
-  if (lightbox && lightboxImg) {
-    function openLightbox(imgEl) {
-      const card = imgEl.closest(".leader-card");
-      const name = card?.querySelector("h3")?.textContent || imgEl.alt;
-      const role = card?.querySelector(".card-tag")?.textContent || "";
+// 9. Lightbox Zoom Foto Profil (Founder & Co-Founder)
+const lightbox = document.getElementById("photo-lightbox");
+const lightboxImg = document.getElementById("lightbox-img");
+const lightboxName = document.getElementById("lightbox-name");
+const lightboxRole = document.getElementById("lightbox-role");
+const lightboxClose = document.getElementById("lightbox-close");
 
-      lightboxImg.src = imgEl.src;
-      lightboxImg.alt = imgEl.alt;
-      lightboxName.textContent = name;
-      lightboxRole.textContent = role;
+if (lightbox && lightboxImg) {
+  function openLightbox(imgEl) {
+    const card = imgEl.closest(".leader-card");
+    const name = card?.querySelector("h3")?.textContent || imgEl.alt;
+    const role = card?.querySelector(".card-tag")?.textContent || "";
 
-      lightbox.classList.add("is-open");
-      lightbox.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden"; // Kunci scroll halaman di belakang
-    }
+    lightboxImg.src = imgEl.src;
+    lightboxImg.alt = imgEl.alt;
+    lightboxName.textContent = name;
+    lightboxRole.textContent = role;
 
-    function closeLightbox() {
-      if (!lightbox.classList.contains("is-open")) return;
-      lightbox.classList.remove("is-open");
-      lightbox.setAttribute("aria-hidden", "true");
-      document.body.style.overflow = "";
-    }
-
-    document.querySelectorAll(".leader-card .avatar-img").forEach((img) => {
-      img.title = "Klik untuk perbesar foto";
-      img.addEventListener("click", () => openLightbox(img));
-    });
-
-    lightboxClose?.addEventListener("click", closeLightbox);
-
-    // Tutup kalau klik area gelap di luar kotak foto
-    lightbox.addEventListener("click", (e) => {
-      if (e.target === lightbox) closeLightbox();
-    });
-
-    // Tutup kalau tekan tombol Esc
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeLightbox();
-    });
+    lightbox.classList.add("is-open");
+    lightbox.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
   }
+
+  function closeLightbox() {
+    if (!lightbox.classList.contains("is-open")) return;
+    lightbox.classList.remove("is-open");
+    lightbox.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  document.querySelectorAll(".leader-card .avatar-img").forEach((img) => {
+    img.title = "Klik untuk perbesar foto";
+    img.addEventListener("click", () => openLightbox(img));
+  });
+
+  lightboxClose?.addEventListener("click", closeLightbox);
+
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeLightbox();
+  });
 }

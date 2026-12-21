@@ -1054,23 +1054,6 @@ body {
   text-align: center;
 }
 
-.leader-card .avatar {
-  margin: 0 auto 20px;
-  width: 110px;
-  height: 110px;
-  padding: 4px; /* Bikin jarak tipis ala bingkai neon */
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-}
-.avatar-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover; /* Biar foto nggak gepeng meski bentuk aslinya persegi panjang */
-  object-position: center 0%; /* Fokus agak ke atas biar wajah nggak kepotong */
-  display: block;
-}
 .avatar {
   position: relative;
   width: 48px;
@@ -1091,6 +1074,34 @@ body {
   background: rgba(129, 140, 248, 0.14);
   border-color: #818cf8;
   color: #818cf8;
+}
+
+.leader-card .avatar {
+  margin: 0 auto 20px;
+  width: 110px;
+  height: 110px;
+  padding: 4px;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.leader-card:hover .avatar {
+  transform: scale(1.05);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+}
+
+.leader-card:hover .avatar.accent {
+  box-shadow: 0 0 24px rgba(129, 140, 248, 0.45);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 0%;
+  display: block;
 }
 
 .avatar-pulse::after {
@@ -1670,10 +1681,137 @@ footer {
   position: relative;
   z-index: 2;
   text-align: center;
-  padding: 24px;
+  padding: 28px 8%;
   border-top: 1px solid #1e293b;
   color: #64748b;
   font-size: 0.9rem;
+}
+
+.footer-copy {
+  color: #cbd5e1;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.footer-legal {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+/* =========================
+   LIGHTBOX ZOOM FOTO PROFIL
+   ========================= */
+.leader-card .avatar-img {
+  cursor: zoom-in;
+  transition: filter 0.25s ease;
+}
+
+.leader-card .avatar-img:hover {
+  filter: brightness(1.1);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 9, 20, 0.88);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 3000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.28s ease,
+    visibility 0.28s ease;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.lightbox-content {
+  position: relative;
+  background: rgba(10, 15, 29, 0.96);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 16px;
+  padding: 22px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.75),
+    0 0 36px rgba(56, 189, 248, 0.18);
+  transform: scale(0.88) translateY(14px);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lightbox.is-open .lightbox-content {
+  transform: scale(1) translateY(0);
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.lightbox-close:hover {
+  background: rgba(248, 113, 113, 0.2);
+  border-color: #f87171;
+  color: #fecaca;
+  transform: rotate(90deg);
+}
+
+.lightbox-img {
+  width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+  background: #070c18;
+  display: block;
+  margin-bottom: 16px;
+}
+
+.lightbox-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lightbox-role {
+  font-family: "Fira Code", monospace;
+  font-size: 0.78rem;
+  color: #818cf8;
+}
+
+.lightbox-name {
+  font-size: 1.25rem;
+  color: #f8fafc;
+  letter-spacing: 0.03em;
 }
 
 /* Responsive HP & Tablet */
@@ -1796,120 +1934,5 @@ footer {
   .stagger-item {
     opacity: 1;
     transform: none;
-  }
-  /* =========================
-   LIGHTBOX ZOOM FOTO PROFIL
-   ========================= */
-  .leader-card .avatar-img {
-    cursor: zoom-in;
-    transition: filter 0.25s ease;
-  }
-
-  .leader-card .avatar-img:hover {
-    filter: brightness(1.1);
-  }
-
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 9, 20, 0.88);
-    backdrop-filter: blur(12px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    z-index: 3000;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition:
-      opacity 0.28s ease,
-      visibility 0.28s ease;
-  }
-
-  .lightbox.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-  }
-
-  .lightbox-content {
-    position: relative;
-    background: rgba(10, 15, 29, 0.96);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    border-radius: 16px;
-    padding: 22px;
-    max-width: 480px;
-    width: 100%;
-    text-align: center;
-    box-shadow:
-      0 24px 64px rgba(0, 0, 0, 0.75),
-      0 0 36px rgba(56, 189, 248, 0.18);
-    transform: scale(0.88) translateY(14px);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .lightbox.is-open .lightbox-content {
-    transform: scale(1) translateY(0);
-  }
-
-  .lightbox-close {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    background: rgba(15, 23, 42, 0.85);
-    color: #e2e8f0;
-    font-size: 1.5rem;
-    line-height: 1;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-    transition:
-      background 0.2s,
-      color 0.2s,
-      border-color 0.2s,
-      transform 0.2s;
-  }
-
-  .lightbox-close:hover {
-    background: rgba(248, 113, 113, 0.2);
-    border-color: #f87171;
-    color: #fecaca;
-    transform: rotate(90deg);
-  }
-
-  .lightbox-img {
-    width: 100%;
-    max-height: 68vh;
-    object-fit: contain;
-    border-radius: 10px;
-    border: 1px solid #1e293b;
-    background: #070c18;
-    display: block;
-    margin-bottom: 16px;
-  }
-
-  .lightbox-caption {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .lightbox-role {
-    font-family: "Fira Code", monospace;
-    font-size: 0.78rem;
-    color: #818cf8;
-  }
-
-  .lightbox-name {
-    font-size: 1.25rem;
-    color: #f8fafc;
-    letter-spacing: 0.03em;
   }
 }
